@@ -5,13 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>남생이의 람사르 습지 대탐험</title>
 
+
 <style>
 * {
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  width: 100%;
+  min-height: 100%;
   margin: 0;
+}
+
+body {
+  padding: clamp(8px, 1.5vw, 24px);
   background: #dff0d7;
   color: #234b35;
   font-family: Arial, sans-serif;
@@ -19,6 +26,7 @@ body {
 }
 
 h1 {
+  font-size: clamp(20px, 2.5vw, 38px);
   margin: 15px 5px;
 }
 
@@ -26,22 +34,38 @@ h1 {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: clamp(6px, 1vw, 15px);
   font-weight: bold;
-  margin: 12px;
+  margin: 15px auto;
 }
 
+.info span {
+  background: white;
+  padding: clamp(8px, 1vw, 15px);
+  border-radius: 10px;
+  font-size: clamp(13px, 1.3vw, 20px);
+}
+
+/* 게임 화면 자동 크기 조절 */
 #game {
-  width: min(96vw, 800px);
-  height: 500px;
-  margin: auto;
+  width: 100%;
+  max-width: 1800px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 350px;
+  max-height: 85vh;
+  margin: 15px auto;
   position: relative;
   overflow: hidden;
-  border: 5px solid #47794b;
+  border: 6px solid #47794b;
   border-radius: 16px;
   background:
-    radial-gradient(ellipse at 50% 45%,
-      #a7d9a1 0%, #83bf83 60%, #5c9e70 100%);
+    radial-gradient(
+      ellipse at 50% 45%,
+      #a7d9a1 0%,
+      #83bf83 60%,
+      #5c9e70 100%
+    );
 }
 
 #world {
@@ -73,33 +97,38 @@ h1 {
 
 .reed {
   position: absolute;
-  font-size: 30px;
+  font-size: clamp(20px, 3vw, 45px);
 }
 
 #animal {
   position: absolute;
-  font-size: 43px;
+  font-size: clamp(30px, 4vw, 65px);
   left: 50%;
   top: 50%;
   z-index: 10;
   transform: translate(-50%, -50%);
   transition: left .08s, top .08s;
+  pointer-events: none;
 }
 
 .item {
   position: absolute;
-  font-size: 32px;
+  font-size: clamp(24px, 3vw, 48px);
   transform: translate(-50%, -50%);
   z-index: 5;
+  pointer-events: none;
 }
 
+/* 게임 정보 */
 #hud {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: 1.5%;
+  left: 1%;
+  right: 1%;
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
   pointer-events: none;
   font-weight: bold;
   z-index: 20;
@@ -108,9 +137,11 @@ h1 {
 .hudbox {
   background: #ffffffdf;
   border-radius: 8px;
-  padding: 7px;
+  padding: clamp(6px, 1vw, 14px);
+  font-size: clamp(11px, 1.2vw, 19px);
 }
 
+/* 시작 및 종료 화면 */
 #message {
   position: absolute;
   inset: 0;
@@ -124,83 +155,151 @@ h1 {
 }
 
 .panel {
-  background: #ffffff;
+  background: white;
   color: #234b35;
-  padding: 22px;
+  padding: clamp(15px, 2.5vw, 35px);
   border-radius: 18px;
-  max-width: 90%;
+  width: 90%;
+  max-width: 650px;
+  max-height: 95%;
+  overflow: auto;
   line-height: 1.8;
+  font-size: clamp(14px, 1.4vw, 20px);
 }
 
+.panel h2 {
+  font-size: clamp(20px, 2.2vw, 32px);
+}
+
+/* 버튼 */
 button {
   border: 0;
   border-radius: 10px;
-  padding: 12px 17px;
+  padding: clamp(10px, 1.2vw, 17px);
   margin: 5px;
   background: #347c48;
   color: white;
-  font-size: 16px;
+  font-size: clamp(14px, 1.3vw, 20px);
+  font-weight: bold;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:hover {
   background: #245b34;
 }
 
+button:active {
+  transform: scale(.94);
+}
+
+/* 방향 조작 */
 .controls {
-  margin: 12px;
+  margin: 15px auto;
 }
 
 .controls button {
-  min-width: 65px;
-  font-size: 22px;
+  min-width: clamp(60px, 6vw, 95px);
+  min-height: clamp(55px, 6vw, 85px);
+  font-size: clamp(23px, 2.5vw, 38px);
 }
 
+/* 안내 문구 */
 #feedback {
   min-height: 35px;
+  font-size: clamp(14px, 1.5vw, 21px);
   font-weight: bold;
-  margin: 10px;
+  margin: 15px;
 }
 
+/* 생태 도감 */
 .legend {
-  max-width: 800px;
+  width: 95%;
+  max-width: 1200px;
   margin: 15px auto;
   background: white;
-  padding: 15px;
+  padding: clamp(12px, 2vw, 25px);
   border-radius: 12px;
   line-height: 2;
+  font-size: clamp(13px, 1.3vw, 19px);
 }
 
-@media(max-width:500px) {
+/* 컴퓨터 및 큰 모니터 */
+@media (min-width: 1000px) {
+  body {
+    padding: 20px 2vw;
+  }
+
   #game {
-    height: 430px;
+    width: 98%;
+    max-width: 1800px;
+    max-height: 85vh;
   }
 
-  .item {
-    font-size: 27px;
-  }
-
-  #animal {
-    font-size: 38px;
+  .info {
+    margin: 20px auto;
   }
 }
-#game {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+
+/* 태블릿 */
+@media (min-width: 501px) and (max-width: 999px) {
+  #game {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 400px;
+    max-height: none;
+  }
 }
 
+/* 스마트폰 */
+@media (max-width: 500px) {
+  body {
+    padding: 7px;
+  }
+
+  #game {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    min-height: 400px;
+    max-height: none;
+    border-width: 4px;
+  }
+
+  .info {
+    gap: 5px;
+  }
+
+  .info span {
+    font-size: 12px;
+    padding: 7px;
+  }
+
+  .hudbox {
+    font-size: 10px;
+    padding: 5px;
+  }
+
+  .controls button {
+    width: 65px;
+    height: 60px;
+  }
+}
+
+/* 터치 조작 지원 */
+#game,
 #world {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-#animal {
-  touch-action: none;
+#animal,
+.item {
   pointer-events: none;
 }
 </style>
+
+  
 </head>
 
 <body>
