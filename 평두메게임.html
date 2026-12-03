@@ -591,8 +591,6 @@ function playSound(type) {
   }
 }
 
-toggleSound
-
 // 구역 및 스테이지
 function updateArea() {
   let area = "🌳 숲 구역";
@@ -954,32 +952,6 @@ function speak(text) {
   msg.volume = 1;
 
   window.speechSynthesis.speak(msg);
-}
-
-      
-      if (o.type==="animal") {
-        found++;
-        score+=20;
-
-        if (!discovered.includes(o.name)) {
-          discovered.push(o.name);
-        }
-
-        say("🔎 "+o.name+" 발견! +20점");
-        playSound("animal");
-      }
-
-      if (o.type==="trash") {
-        trashCount++;
-        score+=30;
-        say("🚯 쓰레기를 수거했어요! +30점");
-        playSound("collect");
-      }
-
-      updateHUD();
-      checkMission();
-    }
-  });
 }
 
 // 체력 감소
