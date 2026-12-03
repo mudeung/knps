@@ -6,14 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>🐢 평두메습지 2D 대탐험</title>
 
+
 <style>
 * {
   box-sizing: border-box;
 }
 
+html {
+  width: 100%;
+  min-height: 100%;
+}
+
 body {
   margin: 0;
-  padding: 12px;
+  padding: 15px;
   background: #e8f1df;
   color: #244b35;
   font-family: Arial, sans-serif;
@@ -21,107 +27,137 @@ body {
   user-select: none;
 }
 
-h1 { font-size: 23px; }
+h1 {
+  font-size: 28px;
+  margin: 15px 0;
+}
+
+p {
+  line-height: 1.6;
+}
 
 .info {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 7px;
-  margin: 12px auto;
+  gap: 9px;
+  margin: 15px auto;
 }
 
 .info span {
   background: white;
-  padding: 9px;
+  padding: 11px 15px;
   border-radius: 9px;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 16px;
 }
 
+/* 게임 화면 */
 #game {
   position: relative;
-  width: min(96vw, 900px);
-  margin: auto;
+  width: 100%;
+  max-width: 1500px;
+  margin: 18px auto;
   border: 5px solid #476f43;
   border-radius: 14px;
   overflow: hidden;
   background: #79a968;
+  box-shadow: 0 5px 15px #244b3530;
 }
 
+/* 게임 캔버스 */
 canvas {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 2;
   touch-action: none;
   cursor: crosshair;
 }
 
+/* 게임 정보 */
 #hud {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   display: flex;
   justify-content: space-between;
-  gap: 5px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
   pointer-events: none;
 }
 
 .hud {
   background: #ffffffdf;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 12px;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 15px;
   font-weight: bold;
 }
 
+/* 안내 문구 */
 #notice {
-  min-height: 36px;
-  margin: 12px;
+  min-height: 40px;
+  margin: 15px auto;
+  font-size: 17px;
   font-weight: bold;
 }
 
+/* 방향 조작 버튼 */
 .controls {
   display: grid;
-  grid-template-columns: repeat(3, 65px);
+  grid-template-columns: repeat(3, 75px);
   justify-content: center;
-  gap: 5px;
-  margin: 12px;
+  gap: 7px;
+  margin: 18px auto;
 }
 
 .controls button {
-  height: 55px;
-  font-size: 23px;
+  width: 75px;
+  height: 65px;
+  font-size: 28px;
   margin: 0;
   padding: 5px;
-  touch-action: none;
 }
 
-.empty { visibility: hidden; }
+.empty {
+  visibility: hidden;
+}
 
+/* 일반 버튼 */
 button {
   border: 0;
   border-radius: 11px;
-  padding: 11px 15px;
-  margin: 4px;
+  padding: 12px 17px;
+  margin: 5px;
   background: #347c48;
   color: white;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-button:active { transform: scale(.94); }
+button:hover {
+  background: #245f36;
+}
 
+button:active {
+  transform: scale(.94);
+}
+
+/* 기능 버튼 */
 .tools {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 5px;
+  margin: 15px auto;
 }
 
+/* 시작 및 안내 창 */
 #message {
   position: absolute;
   inset: 0;
@@ -130,34 +166,40 @@ button:active { transform: scale(.94); }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 15px;
 }
 
 .panel {
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   max-height: 95%;
   overflow: auto;
   background: white;
   border-radius: 17px;
-  padding: 20px;
-  line-height: 1.6;
+  padding: 24px;
+  line-height: 1.7;
+}
+
+.panel h2 {
+  font-size: 25px;
+  color: #245c37;
 }
 
 .card {
   background: #edf5e8;
-  padding: 12px;
-  margin: 8px 0;
+  padding: 13px;
+  margin: 9px 0;
   border-radius: 10px;
   text-align: left;
 }
 
+/* 미션 진행 막대 */
 .meter {
-  height: 12px;
+  height: 13px;
   background: #ddd;
   border-radius: 10px;
   overflow: hidden;
-  margin: 8px 0;
+  margin: 9px 0;
 }
 
 .meter div {
@@ -165,13 +207,14 @@ button:active { transform: scale(.94); }
   background: #4b9b58;
 }
 
+/* 체력 표시 */
 #healthBar {
-  width: min(96vw, 900px);
-  height: 12px;
+  width: 100%;
+  height: 10px;
   background: #ddd;
   border-radius: 10px;
   overflow: hidden;
-  margin: 8px auto;
+  margin-top: 5px;
 }
 
 #healthFill {
@@ -181,18 +224,175 @@ button:active { transform: scale(.94); }
   transition: width .2s;
 }
 
-@media(max-width:500px) {
-  h1 { font-size: 19px; }
+/* =================================
+   컴퓨터 및 큰 모니터
+================================= */
+@media (min-width: 900px) {
 
-  .controls {
-    grid-template-columns: repeat(3, 75px);
+  body {
+    padding: 20px 30px;
   }
 
-  .controls button { height: 62px; }
+  h1 {
+    font-size: 34px;
+    margin: 20px 0;
+  }
+
+  .info {
+    gap: 12px;
+    margin: 20px auto;
+  }
+
+  .info span {
+    font-size: 19px;
+    padding: 14px 22px;
+  }
+
+  #game {
+    max-width: 1500px;
+    border-width: 7px;
+    border-radius: 18px;
+  }
+
+  canvas {
+    width: 100%;
+  }
+
+  #hud {
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    gap: 12px;
+  }
+
+  .hud {
+    font-size: 18px;
+    padding: 13px 18px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, 90px);
+    gap: 10px;
+    margin: 22px auto;
+  }
+
+  .controls button {
+    width: 90px;
+    height: 78px;
+    font-size: 34px;
+  }
+
+  .tools button {
+    font-size: 17px;
+    padding: 15px 22px;
+  }
+
+  #notice {
+    font-size: 20px;
+    margin: 20px auto;
+  }
+
+  .panel {
+    max-width: 600px;
+    padding: 30px;
+    font-size: 18px;
+  }
+
+  .panel h2 {
+    font-size: 30px;
+  }
+
+  .card {
+    padding: 16px;
+    font-size: 17px;
+  }
+}
+
+/* =================================
+   태블릿
+================================= */
+@media (min-width: 501px) and (max-width: 899px) {
+
+  h1 {
+    font-size: 25px;
+  }
+
+  #game {
+    width: 100%;
+  }
+
+  .hud {
+    font-size: 13px;
+    padding: 8px;
+  }
+
+  .info span {
+    font-size: 15px;
+  }
+}
+
+/* =================================
+   스마트폰
+================================= */
+@media (max-width: 500px) {
+
+  body {
+    padding: 8px;
+  }
+
+  h1 {
+    font-size: 19px;
+  }
+
+  .info {
+    gap: 5px;
+  }
+
+  .info span {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  #game {
+    width: 100%;
+    border-width: 4px;
+  }
 
   .hud {
     font-size: 10px;
     padding: 6px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, 75px);
+    gap: 5px;
+  }
+
+  .controls button {
+    width: 75px;
+    height: 62px;
+    font-size: 25px;
+  }
+
+  .tools {
+    gap: 2px;
+  }
+
+  .tools button {
+    font-size: 12px;
+    padding: 10px;
+  }
+
+  #notice {
+    font-size: 14px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .panel h2 {
+    font-size: 20px;
   }
 }
 </style>
