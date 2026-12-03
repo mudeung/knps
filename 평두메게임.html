@@ -591,10 +591,7 @@ function playSound(type) {
   }
 }
 
-function toggleSound() {
-  soundOn = !soundOn;
-  say(soundOn ? "🔊 효과음을 켰어요!" : "🔇 효과음을 껐어요!");
-}
+toggleSound
 
 // 구역 및 스테이지
 function updateArea() {
@@ -778,39 +775,73 @@ function drawObjects() {
 }
 
 // 남생이 그리기
+
 function drawPlayer() {
   const bounce = player.moving
-    ? Math.sin(player.frame)*3 : 0;
+    ? Math.sin(player.frame) * 3 : 0;
 
   ctx.save();
-  ctx.translate(player.x,player.y+bounce);
+  ctx.translate(player.x, player.y + bounce);
 
   if (
-    player.invincible>0 &&
-    Math.floor(Date.now()/100)%2===0
+    player.invincible > 0 &&
+    Math.floor(Date.now() / 100) % 2 === 0
   ) {
     ctx.globalAlpha = 0.4;
   }
 
+  // 남생이 그림자
   ctx.fillStyle = "#365b36";
   ctx.beginPath();
-  ctx.ellipse(0,17,22,8,0,0,Math.PI*2);
+  ctx.ellipse(0, 17, 22, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const leg = Math.sin(player.frame*1.5)*4;
+  const leg = Math.sin(player.frame * 1.5) * 4;
 
   ctx.font = "25px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("🦶",-13+leg,15);
-  ctx.fillText("🦶",13-leg,15);
+  ctx.fillText("🦶", -13 + leg, 15);
+  ctx.fillText("🦶", 13 - leg, 15);
 
+  // 남생이
   ctx.font = "45px Arial";
-  ctx.fillText("🐢",0,10);
+  ctx.fillText("🐢", 0, 10);
+
+  // 머리 위 체력 게이지
+  ctx.globalAlpha = 1;
+
+  const barWidth = 65;
+  const barHeight = 9;
+  const barX = -barWidth / 2;
+  const barY = -48;
+
+  // 게이지 배경
+  ctx.fillStyle = "#333";
+  ctx.fillRect(barX - 2, barY - 2,
+               barWidth + 4, barHeight + 4);
+
+  // 남은 체력
+  ctx.fillStyle =
+    player.hp > 60 ? "#36d45a" :
+    player.hp > 30 ? "#ffcc33" : "#ff3333";
+
+  ctx.fillRect(
+    barX,
+    barY,
+    barWidth * Math.max(0, player.hp) / 100,
+    barHeight
+  );
+
+  // 체력 숫자
+  ctx.fillStyle = "white";
+  ctx.font = "bold 12px Arial";
+  ctx.fillText(player.hp + "%", 0, -53);
 
   ctx.restore();
   ctx.globalAlpha = 1;
   ctx.textAlign = "left";
 }
+
 
 // 부드러운 카메라
 function updateCamera() {
@@ -848,25 +879,84 @@ function render() {
 }
 
 // 아이템 수집
+
 function checkObjects() {
   objects.forEach(o => {
     if (!o.active) return;
 
     const d = Math.hypot(
-      player.x-o.x,
-      player.y-o.y
+      player.x - o.x,
+      player.y - o.y
     );
 
     if (d < 38) {
       o.active = false;
 
-      if (o.type==="treasure") {
+      // 보물 발견
+      if (o.type === "treasure") {
         treasure++;
-        score+=50;
+        score += 50;
+
         say("💎 보물 발견! +50점");
+        speak("와! 보물을 발견했어요!");
+
         playSound("collect");
       }
 
+      // 생물 발견
+      if (o.type === "animal") {
+        found++;
+        score += 20;
+
+        if (!discovered.includes(o.name)) {
+          discovered.push(o.name);
+        }
+
+        say("🔎 " + o.name + " 발견! +20점");
+        speak(o.name + "을 발견했어요! 정말 신기해요!");
+
+        playSound("animal");
+      }
+
+      // 쓰레기 수거
+      if (o.type === "trash") {
+        trashCount++;
+        score += 30;
+
+        say("🚯 쓰레기를 수거했어요! +30점");
+        speak("쓰레기를 수거했어요! 습지를 지켜줘서 고마워요!");
+
+        playSound("collect");
+      }
+
+      updateHUD();
+      checkMission();
+    }
+  });
+}
+      
+// 한국어 음성 안내
+let speechEnabled = true;
+
+function speak(text) {
+  if (!speechEnabled) return;
+
+  if (!("speechSynthesis" in window)) return;
+
+  // 이전 음성 중단
+  window.speechSynthesis.cancel();
+
+  const msg = new SpeechSynthesisUtterance(text);
+
+  msg.lang = "ko-KR";
+  msg.rate = 1.0;
+  msg.pitch = 1.15;
+  msg.volume = 1;
+
+  window.speechSynthesis.speak(msg);
+}
+
+      
       if (o.type==="animal") {
         found++;
         score+=20;
@@ -900,7 +990,9 @@ function damagePlayer() {
   player.invincible=60;
 
   playSound("hit");
-  say("💥 장애물에 부딪혔어요! 체력 -15");
+say("💥 아야! 장애물에 부딪혔어요!");
+
+speak("아야! 아파요! 조심해서 이동해 주세요!");
 
   if (player.hp<=0) {
     life--;
