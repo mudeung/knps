@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -20,9 +21,7 @@ body {
   user-select: none;
 }
 
-h1 {
-  font-size: 23px;
-}
+h1 { font-size: 23px; }
 
 .info {
   display: flex;
@@ -96,11 +95,10 @@ canvas {
   font-size: 23px;
   margin: 0;
   padding: 5px;
+  touch-action: none;
 }
 
-.empty {
-  visibility: hidden;
-}
+.empty { visibility: hidden; }
 
 button {
   border: 0;
@@ -115,9 +113,7 @@ button {
   touch-action: manipulation;
 }
 
-button:active {
-  transform: scale(.94);
-}
+button:active { transform: scale(.94); }
 
 .tools {
   display: flex;
@@ -170,12 +166,12 @@ button:active {
 }
 
 #healthBar {
-  width: 100%;
-  height: 9px;
+  width: min(96vw, 900px);
+  height: 12px;
   background: #ddd;
   border-radius: 10px;
   overflow: hidden;
-  margin-top: 5px;
+  margin: 8px auto;
 }
 
 #healthFill {
@@ -192,9 +188,7 @@ button:active {
     grid-template-columns: repeat(3, 75px);
   }
 
-  .controls button {
-    height: 62px;
-  }
+  .controls button { height: 62px; }
 
   .hud {
     font-size: 10px;
@@ -203,9 +197,10 @@ button:active {
 }
 </style>
 </head>
-<body>
-<h1>🐢 남생이의 평두메습지 2D 대탐험</h1>
 
+<body>
+
+<h1>🐢 남생이의 평두메습지 2D 대탐험</h1>
 <p>🌿 숲과 물가를 탐험하며 습지를 지켜주세요!</p>
 
 <div class="info">
@@ -216,13 +211,18 @@ button:active {
   <span>🔎 발견 <b id="found">0</b></span>
 </div>
 
+<div id="healthBar">
+  <div id="healthFill"></div>
+</div>
+
 <div id="game">
+
   <canvas id="world" width="900" height="600"></canvas>
 
   <div id="hud">
     <span class="hud" id="area">🌳 숲 구역</span>
     <span class="hud" id="stage">스테이지 1</span>
-    <span class="hud" id="mission">🎯 탐험 준비</span>
+    <span class="hud" id="mission">🎯 미션 0/3</span>
   </div>
 
   <div id="message">
@@ -236,8 +236,8 @@ button:active {
       <div class="card">💎 숨겨진 보물상자 발견하기</div>
       <div class="card">❤️ 체력을 지키며 장애물 피하기</div>
 
-      <p>키보드 방향키 또는 화면 버튼으로 이동하세요.</p>
-      <p>스마트폰에서는 화면을 터치해도 이동합니다.</p>
+      <p>키보드 방향키 또는 WASD로 이동하세요.</p>
+      <p>스마트폰에서는 화면을 터치해 이동하세요.</p>
 
       <button onclick="startGame()">🌱 탐험 시작</button>
     </div>
@@ -278,9 +278,8 @@ let player = {
   x: 300,
   y: 300,
   size: 20,
-  speed: 3.5,
+  speed: 5,
   hp: 100,
-  direction: 1,
   moving: false,
   frame: 0,
   invincible: 0
@@ -306,6 +305,7 @@ let keys = {};
 let target = null;
 
 let audioContext = null;
+let hitCooldown = 0;
 
 const animals = [
   "개구리",
@@ -314,8 +314,8 @@ const animals = [
   "습지식물"
 ];
 
-function addObstacle(x, y, w, h, type) {
-  obstacles.push({ x, y, w, h, type });
+function addObstacle(x,y,w,h,type) {
+  obstacles.push({x,y,w,h,type});
 }
 
 function buildMap() {
@@ -376,12 +376,13 @@ function createObjects() {
   data.forEach((o,i) => {
     objects.push({
       ...o,
-      id: i,
-      active: true,
-      bob: Math.random() * 6
+      id:i,
+      active:true,
+      bob:Math.random()*6
     });
   });
 }
+
 
 // 효과음
 function playSound(type) {
@@ -393,9 +394,7 @@ function playSound(type) {
 
     if (!AudioCtx) return;
 
-    if (!audioContext) {
-      audioContext = new AudioCtx();
-    }
+    if (!audioContext) audioContext = new AudioCtx();
 
     if (audioContext.state === "suspended") {
       audioContext.resume();
@@ -405,10 +404,10 @@ function playSound(type) {
     const gain = audioContext.createGain();
 
     const sounds = {
-      collect: [660, 990],
-      animal: [440, 700],
-      hit: [180, 100],
-      win: [523, 784, 1046]
+      collect:[660,990],
+      animal:[440,700],
+      hit:[180,100],
+      win:[523,784,1046]
     };
 
     const notes = sounds[type] || [440];
@@ -416,32 +415,24 @@ function playSound(type) {
     osc.type = "sine";
     osc.frequency.value = notes[0];
 
-    gain.gain.setValueAtTime(
-      0.12,
-      audioContext.currentTime
-    );
-
+    gain.gain.setValueAtTime(0.12,audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      audioContext.currentTime + 0.3
+      0.001,audioContext.currentTime+0.3
     );
 
     osc.connect(gain);
     gain.connect(audioContext.destination);
-
     osc.start();
 
     if (notes.length > 1) {
       osc.frequency.setValueAtTime(
-        notes[1],
-        audioContext.currentTime + 0.12
+        notes[1],audioContext.currentTime+0.12
       );
     }
 
-    osc.stop(audioContext.currentTime + 0.3);
-
+    osc.stop(audioContext.currentTime+0.3);
   } catch(e) {
-    console.log("효과음 재생 불가", e);
+    console.log(e);
   }
 }
 
@@ -480,48 +471,69 @@ function updateArea() {
     "스테이지 " + stage;
 }
 
-// 장애물 충돌
-function blocked(nx, ny) {
-  if (
-    nx < 25 || ny < 25 ||
-    nx > W-25 || ny > H-25
-  ) return true;
+// 충돌 검사
 
-  // 연못
+
+function blocked(nx, ny) {
+
+  // 지도 경계
+  if (
+    nx < 20 ||
+    ny < 20 ||
+    nx > W - 20 ||
+    ny > H - 20
+  ) {
+    return true;
+  }
+
+  // 연못 충돌
   const pond = Math.hypot(
-    (nx-1120)/230,
-    (ny-350)/165
+    (nx - 1120) / 230,
+    (ny - 350) / 165
   );
 
-  if (pond < 0.88) return true;
+  if (pond < 0.88) {
+    return true;
+  }
 
+  // 장애물 충돌
   for (const o of obstacles) {
-    const cx = Math.max(o.x, Math.min(nx,o.x+o.w));
-    const cy = Math.max(o.y, Math.min(ny,o.y+o.h));
 
-    if (
-      Math.hypot(nx-cx,ny-cy) <
-      player.size + 7
-    ) return true;
+    const cx = Math.max(
+      o.x,
+      Math.min(nx, o.x + o.w)
+    );
+
+    const cy = Math.max(
+      o.y,
+      Math.min(ny, o.y + o.h)
+    );
+
+    const distance = Math.hypot(
+      nx - cx,
+      ny - cy
+    );
+
+    if (distance < player.size * 0.7) {
+      return true;
+    }
   }
 
   return false;
 }
 
-// 배경 그리기
+
+// 배경
 function drawMap() {
   ctx.fillStyle = "#91b978";
   ctx.fillRect(0,0,W,H);
 
-  // 숲
   ctx.fillStyle = "#83ae6e";
   ctx.fillRect(0,0,650,H);
 
-  // 습지
   ctx.fillStyle = "#b2c98b";
   ctx.fillRect(650,0,650,H);
 
-  // 물가
   ctx.fillStyle = "#91bda3";
   ctx.fillRect(1300,0,500,H);
 
@@ -564,7 +576,7 @@ function drawMap() {
   ctx.lineTo(1150,600);
   ctx.stroke();
 
-  // 구역 이름
+  // 구역 표시
   ctx.font = "bold 32px Arial";
   ctx.fillStyle = "#294b30";
   ctx.fillText("🌳 숲 구역",100,65);
@@ -582,7 +594,7 @@ function drawMap() {
   }
 }
 
-// 장애물
+// 장애물 그리기
 function drawObstacles() {
   obstacles.forEach(o => {
     ctx.font = "43px Arial";
@@ -595,12 +607,12 @@ function drawObstacles() {
   });
 }
 
-// 수집 아이템
+// 아이템 그리기
 function drawObjects() {
   objects.forEach(o => {
     if (!o.active) return;
 
-    const bob = Math.sin(Date.now()/250 + o.bob)*4;
+    const bob = Math.sin(Date.now()/250+o.bob)*4;
 
     ctx.font = "30px Arial";
     ctx.textAlign = "center";
@@ -610,7 +622,7 @@ function drawObjects() {
   ctx.textAlign = "left";
 }
 
-// 남생이 캐릭터
+// 남생이 그리기
 function drawPlayer() {
   const bounce = player.moving
     ? Math.sin(player.frame)*3 : 0;
@@ -618,19 +630,18 @@ function drawPlayer() {
   ctx.save();
   ctx.translate(player.x,player.y+bounce);
 
-  // 무적 상태 깜빡임
-  if (player.invincible > 0 &&
-      Math.floor(Date.now()/100)%2===0) {
+  if (
+    player.invincible>0 &&
+    Math.floor(Date.now()/100)%2===0
+  ) {
     ctx.globalAlpha = 0.4;
   }
 
-  // 그림자
   ctx.fillStyle = "#365b36";
   ctx.beginPath();
   ctx.ellipse(0,17,22,8,0,0,Math.PI*2);
   ctx.fill();
 
-  // 다리 애니메이션
   const leg = Math.sin(player.frame*1.5)*4;
 
   ctx.font = "25px Arial";
@@ -638,7 +649,6 @@ function drawPlayer() {
   ctx.fillText("🦶",-13+leg,15);
   ctx.fillText("🦶",13-leg,15);
 
-  // 남생이 몸
   ctx.font = "45px Arial";
   ctx.fillText("🐢",0,10);
 
@@ -647,19 +657,22 @@ function drawPlayer() {
   ctx.textAlign = "left";
 }
 
-// 카메라
+// 부드러운 카메라
 function updateCamera() {
-  camera.x = Math.max(
+  const targetX = Math.max(
     0,
     Math.min(W-canvas.width,
       player.x-canvas.width/2)
   );
 
-  camera.y = Math.max(
+  const targetY = Math.max(
     0,
     Math.min(H-canvas.height,
       player.y-canvas.height/2)
   );
+
+  camera.x += (targetX-camera.x)*0.15;
+  camera.y += (targetY-camera.y)*0.15;
 }
 
 // 화면 그리기
@@ -692,16 +705,16 @@ function checkObjects() {
     if (d < 38) {
       o.active = false;
 
-      if (o.type === "treasure") {
+      if (o.type==="treasure") {
         treasure++;
-        score += 50;
+        score+=50;
         say("💎 보물 발견! +50점");
         playSound("collect");
       }
 
-      if (o.type === "animal") {
+      if (o.type==="animal") {
         found++;
-        score += 20;
+        score+=20;
 
         if (!discovered.includes(o.name)) {
           discovered.push(o.name);
@@ -711,9 +724,9 @@ function checkObjects() {
         playSound("animal");
       }
 
-      if (o.type === "trash") {
+      if (o.type==="trash") {
         trashCount++;
-        score += 30;
+        score+=30;
         say("🚯 쓰레기를 수거했어요! +30점");
         playSound("collect");
       }
@@ -724,39 +737,37 @@ function checkObjects() {
   });
 }
 
-// 체력 및 충돌
-let hitCooldown = 0;
-
+// 체력 감소
 function damagePlayer() {
-  if (player.invincible > 0) return;
+  if (player.invincible>0) return;
 
-  player.hp -= 15;
-  player.invincible = 60;
+  player.hp-=15;
+  player.invincible=60;
 
   playSound("hit");
   say("💥 장애물에 부딪혔어요! 체력 -15");
 
-  if (player.hp <= 0) {
-    player.hp = 0;
+  if (player.hp<=0) {
     life--;
 
-    if (life <= 0) {
+    if (life<=0) {
+      player.hp=0;
+      updateHUD();
       gameOver();
       return;
     }
 
-    player.hp = 100;
-    player.x = 300;
-    player.y = 300;
-    target = null;
-
-    say("❤️ 생명을 사용했어요! 숲 입구에서 다시 시작합니다.");
+    player.hp=100;
+    player.x=300;
+    player.y=300;
+    target=null;
   }
 
   updateHUD();
 }
 
-// 플레이어 이동
+// 자유 이동
+
 
 function movePlayer() {
   if (!running) return;
@@ -770,12 +781,12 @@ function movePlayer() {
   if (keys.up) dy -= 1;
   if (keys.down) dy += 1;
 
-  // 터치 이동
+  // 화면 터치 목표 이동
   if (dx === 0 && dy === 0 && target) {
     dx = target.x - player.x;
     dy = target.y - player.y;
 
-    if (Math.hypot(dx,dy) < 8) {
+    if (Math.hypot(dx, dy) < player.speed + 2) {
       target = null;
       dx = 0;
       dy = 0;
@@ -786,34 +797,48 @@ function movePlayer() {
 
   player.moving = dx !== 0 || dy !== 0;
 
-  if (!player.moving) return;
+  if (player.moving) {
+    const distance = Math.hypot(dx, dy);
 
-  const distance = Math.hypot(dx,dy);
+    dx /= distance;
+    dy /= distance;
 
-  dx /= distance;
-  dy /= distance;
+    const moveX = dx * player.speed;
+    const moveY = dy * player.speed;
 
-  const nx = player.x + dx * player.speed;
-  const ny = player.y + dy * player.speed;
+    let movedX = false;
+    let movedY = false;
 
-  let moved = false;
+    // 가로 이동
+    if (!blocked(player.x + moveX, player.y)) {
+      player.x += moveX;
+      movedX = true;
+    }
 
-  if (!blocked(nx,player.y)) {
-    player.x = nx;
-    moved = true;
-  }
+    // 세로 이동
+    if (!blocked(player.x, player.y + moveY)) {
+      player.y += moveY;
+      movedY = true;
+    }
 
-  if (!blocked(player.x,ny)) {
-    player.y = ny;
-    moved = true;
-  }
+    // 이동 애니메이션
+    if (movedX || movedY) {
+      player.frame += 0.25;
+    }
 
-  player.frame += 0.2;
+    // 이동 방향 저장
+    if (movedX) {
+      player.direction = dx;
+    }
 
-  if (!moved && hitCooldown <= 0) {
-    damagePlayer();
-    hitCooldown = 35;
-    target = null;
+    // 이동 불가능할 때만 충돌 처리
+    if (!movedX && !movedY && hitCooldown <= 0) {
+      damagePlayer();
+      hitCooldown = 35;
+    }
+
+    checkObjects();
+    updateArea();
   }
 
   if (player.invincible > 0) {
@@ -823,140 +848,143 @@ function movePlayer() {
   if (hitCooldown > 0) {
     hitCooldown--;
   }
-
-  checkObjects();
-  updateArea();
 }
 
 
 // 화면 좌표를 지도 좌표로 변환
 function getWorldPosition(e) {
-  const rect = canvas.getBoundingClientRect();
+  const rect=canvas.getBoundingClientRect();
 
   return {
-    x: (e.clientX-rect.left) *
-       (canvas.width/rect.width) + camera.x,
+    x:(e.clientX-rect.left)*
+      (canvas.width/rect.width)+camera.x,
 
-    y: (e.clientY-rect.top) *
-       (canvas.height/rect.height) + camera.y
+    y:(e.clientY-rect.top)*
+      (canvas.height/rect.height)+camera.y
   };
 }
 
-// 터치 및 마우스 이동
-canvas.addEventListener("pointerdown",e => {
+// 화면 터치 이동
+
+
+canvas.addEventListener("pointerdown", function(e) {
+
   if (!running) return;
 
   e.preventDefault();
 
-  const pos = getWorldPosition(e);
+  const rect = canvas.getBoundingClientRect();
 
-  if (
-    pos.x < 25 || pos.y < 25 ||
-    pos.x > W-25 || pos.y > H-25
-  ) return;
+  const pos = {
+    x: (e.clientX - rect.left) *
+       (canvas.width / rect.width) + camera.x,
 
-  target = pos;
-  say("🐢 남생이가 목표 지점으로 이동합니다!");
-});
+    y: (e.clientY - rect.top) *
+       (canvas.height / rect.height) + camera.y
+  };
 
-// 키보드 조작
+  target = {
+    x: Math.max(20, Math.min(W - 20, pos.x)),
+    y: Math.max(20, Math.min(H - 20, pos.y))
+  };
+
+  say("🐢 남생이가 터치한 위치로 이동합니다!");
+
+}, { passive: false });
+
+
+// 키보드
 const keyMap = {
   ArrowUp:"up",
   ArrowDown:"down",
   ArrowLeft:"left",
   ArrowRight:"right",
-  w:"up", W:"up",
-  s:"down", S:"down",
-  a:"left", A:"left",
-  d:"right", D:"right"
+  w:"up",W:"up",
+  s:"down",S:"down",
+  a:"left",A:"left",
+  d:"right",D:"right"
 };
 
 document.addEventListener("keydown",e => {
-  const direction = keyMap[e.key];
+  const direction=keyMap[e.key];
 
   if (direction) {
     e.preventDefault();
-    keys[direction] = true;
+    keys[direction]=true;
+    target=null;
   }
 });
 
 document.addEventListener("keyup",e => {
-  const direction = keyMap[e.key];
+  const direction=keyMap[e.key];
 
-  if (direction) {
-    keys[direction] = false;
-  }
+  if (direction) keys[direction]=false;
 });
 
 // 방향 버튼
-
 document.querySelectorAll("[data-dir]").forEach(btn => {
+  const direction=btn.dataset.dir;
 
-  const direction = btn.dataset.dir;
-
-  btn.addEventListener("pointerdown", e => {
+  btn.addEventListener("pointerdown",e => {
     e.preventDefault();
 
     if (!running) return;
 
-    keys[direction] = true;
-    target = null;
+    keys[direction]=true;
+    target=null;
 
     btn.setPointerCapture(e.pointerId);
   });
 
   function release() {
-    keys[direction] = false;
+    keys[direction]=false;
   }
 
-  btn.addEventListener("pointerup", release);
-  btn.addEventListener("pointercancel", release);
-  btn.addEventListener("lostpointercapture", release);
-
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointercancel",release);
+  btn.addEventListener("lostpointercapture",release);
 });
 
-
-// 화면 포커스가 사라지면 키 입력 해제
 window.addEventListener("blur",() => {
-  keys = {};
+  keys={};
 });
 
 // 미션 진행도
 function missionProgress() {
   return [
-    treasure >= 3,
-    found >= 4,
-    trashCount >= 3
+    treasure>=3,
+    found>=4,
+    trashCount>=3
   ].filter(Boolean).length;
 }
 
 // HUD 업데이트
 function updateHUD() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("life").textContent = life;
-  document.getElementById("hp").textContent = player.hp;
-  document.getElementById("treasure").textContent = treasure;
-  document.getElementById("found").textContent = found;
+  document.getElementById("score").textContent=score;
+  document.getElementById("life").textContent=life;
+  document.getElementById("hp").textContent=player.hp;
+  document.getElementById("treasure").textContent=treasure;
+  document.getElementById("found").textContent=found;
 
-  document.getElementById("mission").textContent =
+  document.getElementById("mission").textContent=
     "미션 "+missionProgress()+"/3";
 
-  document.getElementById("healthFill")?.style.setProperty(
-    "width",player.hp+"%"
-  );
+  document.getElementById("healthFill").style.width=
+    Math.max(0,player.hp)+"%";
 }
 
-// 안내 문구
+// 안내 메시지
 function say(text) {
-  document.getElementById("notice").textContent = text;
+  document.getElementById("notice").textContent=text;
 }
 
-// 미션 검사
+// 미션 완료 검사
 function checkMission() {
-  if (missionProgress() === 3 && !missionDone) {
-    missionDone = true;
-    running = false;
-    target = null;
+  if (missionProgress()===3 && !missionDone) {
+    missionDone=true;
+    running=false;
+    target=null;
+    keys={};
 
     playSound("win");
 
@@ -979,25 +1007,28 @@ function checkMission() {
 
 // 게임 오버
 function gameOver() {
-  running = false;
-  target = null;
+  running=false;
+  target=null;
+  keys={};
 
   showPanel("💔 탐험 종료",`
     <h3>남생이가 지쳤어요!</h3>
     <p>다시 숲에서 탐험을 시작해 보세요.</p>
+
     <div class="card">⭐ 점수: ${score}</div>
     <div class="card">💎 보물: ${treasure}개</div>
+
     <button onclick="startGame()">🔄 다시 시작</button>
   `);
 }
 
 // 패널 표시
 function showPanel(title,content) {
-  running = false;
-  keys = {};
-  target = null;
+  running=false;
+  keys={};
+  target=null;
 
-  document.getElementById("message").innerHTML = `
+  document.getElementById("message").innerHTML=`
     <div class="panel">
       <h2>${title}</h2>
       ${content}
@@ -1005,15 +1036,15 @@ function showPanel(title,content) {
     </div>
   `;
 
-  document.getElementById("message").style.display = "flex";
+  document.getElementById("message").style.display="flex";
 }
 
 // 패널 닫기
 function closePanel() {
-  document.getElementById("message").style.display = "none";
+  document.getElementById("message").style.display="none";
 
-  if (!missionDone && life > 0) {
-    running = true;
+  if (!missionDone && life>0) {
+    running=true;
   }
 }
 
@@ -1063,12 +1094,12 @@ function openJournal() {
 
 // 생물 도감
 function openDex() {
-  let html = "<p>탐험 중 발견한 생물이에요.</p>";
+  let html="<p>탐험 중 발견한 생물이에요.</p>";
 
   animals.forEach(name => {
-    const yes = discovered.includes(name);
+    const yes=discovered.includes(name);
 
-    html += `
+    html+=`
       <div class="card">
         ${yes ? "✅ "+name : "❔ 아직 발견하지 못했어요"}
       </div>
@@ -1085,42 +1116,43 @@ function openMapInfo() {
     <div class="card">🌿 스테이지 2: 습지 중심부</div>
     <div class="card">💧 스테이지 3: 물가 구역</div>
     <div class="card">🌾 탐방로: 안전한 이동 구역</div>
+
     <p>나무와 바위, 연못을 피하며 보물을 찾아보세요!</p>
   `);
 }
 
-// 게임 시작
+// 게임 시작 및 초기화
 function startGame() {
-  score = 0;
-  life = 3;
-  treasure = 0;
-  found = 0;
-  trashCount = 0;
-  stage = 1;
+  score=0;
+  life=3;
+  treasure=0;
+  found=0;
+  trashCount=0;
+  stage=1;
 
-  player.x = 300;
-  player.y = 300;
-  player.hp = 100;
-  player.frame = 0;
-  player.moving = false;
-  player.invincible = 0;
+  player.x=300;
+  player.y=300;
+  player.hp=100;
+  player.frame=0;
+  player.moving=false;
+  player.invincible=0;
 
-  camera.x = 0;
-  camera.y = 0;
+  camera.x=0;
+  camera.y=0;
 
-  target = null;
-  keys = {};
-  discovered = [];
+  target=null;
+  keys={};
+  discovered=[];
 
-  missionDone = false;
-  hitCooldown = 0;
+  missionDone=false;
+  hitCooldown=0;
 
   buildMap();
   createObjects();
 
-  running = true;
+  running=true;
 
-  document.getElementById("message").style.display = "none";
+  document.getElementById("message").style.display="none";
 
   updateHUD();
   updateArea();
@@ -1130,7 +1162,7 @@ function startGame() {
   playSound("collect");
 }
 
-// 게임 애니메이션 루프
+// 게임 루프
 function gameLoop() {
   if (running) {
     movePlayer();
@@ -1141,16 +1173,16 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-// 게임 초기 설정
+// 초기 설정
 buildMap();
 createObjects();
 updateHUD();
 updateArea();
 
-// 애니메이션 한 번만 실행
+// 게임 실행
 gameLoop();
 
 </script>
-
 </body>
 </html>
+
