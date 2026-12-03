@@ -954,6 +954,16 @@ function speak(text) {
   window.speechSynthesis.speak(msg);
 }
 
+function toggleSound() {
+  soundOn = !soundOn;
+
+  say(soundOn ? "🔊 소리를 켰어요!" : "🔇 소리를 껐어요!");
+
+  if (!soundOn && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+  
 // 체력 감소
 function damagePlayer() {
   if (player.invincible>0) return;
