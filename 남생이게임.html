@@ -209,7 +209,7 @@ button:hover {
 <p>습지를 탐험하고 자연 먹이를 찾아보세요!</p>
 
 <div class="info">
-  <span>⭐ 점수: <span id="score">0</span> / 100점</span>
+  <span>⭐ 점수: <span id="score">0</span></span>
   <span>❤️ 생명력: <span id="life">❤️❤️❤️</span></span>
   <span>🌿 발견: <span id="found">0</span></span>
   <span>🗺️ 구역: <span id="stage">연못</span></span>
@@ -249,6 +249,13 @@ button:hover {
       <button onclick="startGame()">▶ 탐험 시작</button>
     </div>
   </div>
+</div>
+
+<div class="controls">
+  <button onclick="move(0,-1)">⬆️</button><br>
+  <button onclick="move(-1,0)">⬅️</button>
+  <button onclick="move(0,1)">⬇️</button>
+  <button onclick="move(1,0)">➡️</button>
 </div>
 
 <div>
@@ -398,7 +405,7 @@ function collect(item,index) {
   items.splice(index,1);
 
   if(data.good) {
-    score = Math.min(100, score + data.point);
+    score+=data.point;
     found++;
 
     feedback.textContent=
@@ -491,4 +498,5 @@ function showGuide() {
 </html>
 
 </body>
+</html>
 </html>
