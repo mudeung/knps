@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>🐢 평두메습지 2D 대탐험</title>
 
-
 <style>
 * {
   box-sizing: border-box;
@@ -17,8 +16,9 @@ html {
 }
 
 body {
+  width: 100%;
   margin: 0;
-  padding: clamp(8px, 1.5vw, 24px);
+  padding: clamp(8px, 1.5vw, 30px);
   background: #e8f1df;
   color: #244b35;
   font-family: Arial, sans-serif;
@@ -28,7 +28,7 @@ body {
 }
 
 h1 {
-  font-size: clamp(20px, 2.2vw, 36px);
+  font-size: clamp(20px, 2.2vw, 38px);
   margin: 15px 0;
 }
 
@@ -41,23 +41,23 @@ p {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: clamp(5px, 1vw, 12px);
+  gap: clamp(5px, 1vw, 15px);
   margin: 15px auto;
 }
 
 .info span {
   background: white;
-  padding: clamp(8px, 1vw, 14px) clamp(10px, 1.5vw, 22px);
+  padding: clamp(8px, 1vw, 16px);
   border-radius: 9px;
   font-weight: bold;
-  font-size: clamp(12px, 1.2vw, 20px);
+  font-size: clamp(12px, 1.2vw, 21px);
 }
 
-/* 게임 화면 자동 확대 */
+/* 게임 화면 */
 #game {
   position: relative;
   width: 100%;
-  max-width: 1800px;
+  max-width: 1900px;
   margin: 18px auto;
   border: 5px solid #476f43;
   border-radius: 14px;
@@ -66,7 +66,7 @@ p {
   box-shadow: 0 5px 15px #244b3530;
 }
 
-/* 캔버스 비율 유지 */
+/* 캔버스 자동 확대 */
 canvas {
   display: block;
   width: 100%;
@@ -79,9 +79,9 @@ canvas {
 /* 게임 정보 */
 #hud {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  top: clamp(7px, 1vw, 16px);
+  left: clamp(7px, 1vw, 16px);
+  right: clamp(7px, 1vw, 16px);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -94,8 +94,8 @@ canvas {
 .hud {
   background: #ffffffdf;
   border-radius: 9px;
-  padding: 10px 13px;
-  font-size: clamp(11px, 1.1vw, 18px);
+  padding: clamp(7px, 1vw, 15px);
+  font-size: clamp(11px, 1.1vw, 20px);
   font-weight: bold;
 }
 
@@ -103,23 +103,23 @@ canvas {
 #notice {
   min-height: 40px;
   margin: 15px auto;
-  font-size: clamp(14px, 1.3vw, 21px);
+  font-size: clamp(14px, 1.3vw, 22px);
   font-weight: bold;
 }
 
 /* 방향 버튼 */
 .controls {
   display: grid;
-  grid-template-columns: repeat(3, clamp(60px, 6vw, 95px));
+  grid-template-columns: repeat(3, clamp(60px, 6vw, 100px));
   justify-content: center;
-  gap: 8px;
-  margin: 18px auto;
+  gap: clamp(5px, .7vw, 10px);
+  margin: 20px auto;
 }
 
 .controls button {
   width: 100%;
-  height: clamp(55px, 6vw, 85px);
-  font-size: clamp(22px, 2.3vw, 36px);
+  height: clamp(55px, 6vw, 90px);
+  font-size: clamp(22px, 2.5vw, 38px);
   margin: 0;
   padding: 5px;
 }
@@ -132,11 +132,11 @@ canvas {
 button {
   border: 0;
   border-radius: 11px;
-  padding: clamp(10px, 1vw, 16px) clamp(13px, 1.5vw, 23px);
+  padding: clamp(10px, 1vw, 17px) clamp(13px, 1.5vw, 25px);
   margin: 5px;
   background: #347c48;
   color: white;
-  font-size: clamp(13px, 1.1vw, 18px);
+  font-size: clamp(13px, 1.1vw, 19px);
   font-weight: bold;
   cursor: pointer;
   touch-action: manipulation;
@@ -159,7 +159,11 @@ button:active {
   margin: 15px auto;
 }
 
-/* 시작 안내 창 */
+.tools button {
+  font-size: clamp(13px, 1.2vw, 19px);
+}
+
+/* 시작 및 안내 창 */
 #message {
   position: absolute;
   inset: 0;
@@ -172,19 +176,19 @@ button:active {
 }
 
 .panel {
-  width: 100%;
-  max-width: 600px;
+  width: 95%;
+  max-width: 700px;
   max-height: 95%;
   overflow: auto;
   background: white;
   border-radius: 17px;
-  padding: clamp(15px, 2vw, 30px);
+  padding: clamp(15px, 2vw, 32px);
   line-height: 1.7;
-  font-size: clamp(14px, 1.2vw, 19px);
+  font-size: clamp(14px, 1.2vw, 20px);
 }
 
 .panel h2 {
-  font-size: clamp(20px, 2vw, 30px);
+  font-size: clamp(20px, 2vw, 32px);
   color: #245c37;
 }
 
@@ -227,35 +231,42 @@ button:active {
   transition: width .2s;
 }
 
-/* 대형 모니터 */
-@media (min-width: 1400px) {
+/* 초대형 모니터 */
+@media (min-width: 1600px) {
   body {
-    padding: 20px 3vw;
+    padding: 25px 3vw;
   }
 
   #game {
-    max-width: 1800px;
-    border-width: 7px;
+    max-width: 1900px;
+    border-width: 8px;
   }
 
   .info span {
-    font-size: 21px;
+    font-size: 22px;
+    padding: 16px 24px;
   }
 
   .hud {
-    font-size: 20px;
-    padding: 14px 20px;
+    font-size: 21px;
+    padding: 15px 22px;
   }
 
   .panel {
-    max-width: 700px;
+    max-width: 800px;
+    font-size: 21px;
   }
 }
 
-/* 노트북 및 일반 컴퓨터 */
-@media (min-width: 901px) and (max-width: 1399px) {
+/* 일반 컴퓨터 및 노트북 */
+@media (min-width: 901px) and (max-width: 1599px) {
+  body {
+    padding: 20px;
+  }
+
   #game {
-    max-width: 1200px;
+    width: 100%;
+    max-width: 1500px;
   }
 }
 
@@ -270,8 +281,12 @@ button:active {
   }
 
   .hud {
-    font-size: 12px;
+    font-size: 13px;
     padding: 8px;
+  }
+
+  .info span {
+    font-size: 15px;
   }
 }
 
@@ -335,8 +350,17 @@ button:active {
     font-size: 20px;
   }
 }
-</style>
 
+/* 터치 및 마우스 조작 */
+#game,
+canvas {
+  touch-action: none;
+}
+
+button {
+  touch-action: manipulation;
+}
+</style>
 </head>
 
 <body>
