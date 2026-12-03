@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>남생이의 람사르 습지 대탐험</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #dff0d7;
+  color: #234b35;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin: 15px 5px;
+}
+
+.info {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-weight: bold;
+  margin: 12px;
+}
+
+#game {
+  width: min(96vw, 800px);
+  height: 500px;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border: 5px solid #47794b;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 45%,
+      #a7d9a1 0%, #83bf83 60%, #5c9e70 100%);
+}
+
+#world {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.water {
+  position: absolute;
+  background: #72b9b2;
+  border: 7px solid #4c927e;
+  border-radius: 50%;
+}
+
+#pond1 {
+  width: 48%;
+  height: 45%;
+  left: 25%;
+  top: 25%;
+}
+
+#pond2 {
+  width: 25%;
+  height: 25%;
+  left: 5%;
+  top: 65%;
+}
+
+.reed {
+  position: absolute;
+  font-size: 30px;
+}
+
+#animal {
+  position: absolute;
+  font-size: 43px;
+  left: 50%;
+  top: 50%;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  transition: left .08s, top .08s;
+}
+
+.item {
+  position: absolute;
+  font-size: 32px;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+#hud {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-weight: bold;
+  z-index: 20;
+}
+
+.hudbox {
+  background: #ffffffdf;
+  border-radius: 8px;
+  padding: 7px;
+}
+
+#message {
+  position: absolute;
+  inset: 0;
+  background: #153e2acc;
+  color: white;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.panel {
+  background: #ffffff;
+  color: #234b35;
+  padding: 22px;
+  border-radius: 18px;
+  max-width: 90%;
+  line-height: 1.8;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 17px;
+  margin: 5px;
+  background: #347c48;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #245b34;
+}
+
+.controls {
+  margin: 12px;
+}
+
+.controls button {
+  min-width: 65px;
+  font-size: 22px;
+}
+
+#feedback {
+  min-height: 35px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+.legend {
+  max-width: 800px;
+  margin: 15px auto;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  line-height: 2;
+}
+
+@media(max-width:500px) {
+  #game {
+    height: 430px;
+  }
+
+  .item {
+    font-size: 27px;
+  }
+
+  #animal {
+    font-size: 38px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐢 남생이의 람사르 습지 대탐험</h1>
+<p>습지를 탐험하고 자연 먹이를 찾아보세요!</p>
+
+<div class="info">
+  <span>⭐ 점수: <span id="score">0</span></span>
+  <span>❤️ 생명력: <span id="life">❤️❤️❤️</span></span>
+  <span>🌿 발견: <span id="found">0</span></span>
+  <span>🗺️ 구역: <span id="stage">연못</span></span>
+</div>
+
+<div id="game">
+  <div id="world">
+
+    <div class="water" id="pond1"></div>
+    <div class="water" id="pond2"></div>
+
+    <div class="reed" style="left:5%;top:10%">🌾</div>
+    <div class="reed" style="left:15%;top:20%">🌿</div>
+    <div class="reed" style="left:80%;top:12%">🌳</div>
+    <div class="reed" style="left:90%;top:30%">🌾</div>
+    <div class="reed" style="left:10%;top:85%">🌲</div>
+    <div class="reed" style="left:85%;top:80%">🌳</div>
+    <div class="reed" style="left:70%;top:65%">🪷</div>
+    <div class="reed" style="left:30%;top:12%">🪷</div>
+
+    <div id="animal">🐢</div>
+
+  </div>
+
+  <div id="hud">
+    <span class="hudbox">🧭 습지 탐험 중</span>
+    <span class="hudbox" id="mission">미션: 먹이 10개 찾기</span>
+  </div>
+
+  <div id="message">
+    <div class="panel">
+      <h2>🐢 람사르 습지 대탐험!</h2>
+      <p>남생이가 아름다운 습지를 탐험합니다.</p>
+      <p>🌿 자연 먹이를 찾아 먹으세요.</p>
+      <p>🚯 쓰레기와 위험 요소는 피하세요.</p>
+      <p>⭐ 먹이 10개를 찾아 미션을 완료하세요!</p>
+      <button onclick="startGame()">▶ 탐험 시작</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="move(0,-1)">⬆️</button><br>
+  <button onclick="move(-1,0)">⬅️</button>
+  <button onclick="move(0,1)">⬇️</button>
+  <button onclick="move(1,0)">➡️</button>
+</div>
+
+<div>
+  <button onclick="showGuide()">📖 생태 도감</button>
+  <button onclick="startGame()">🔄 다시 시작</button>
+</div>
+
+<div id="feedback">
+  🌱 깨끗한 습지를 탐험해 보세요!
+</div>
+
+<div class="legend">
+  <b>⭕ 자연 먹이</b><br>
+  🌿 수생식물　🦐 작은 새우　🐌 달팽이　🐟 작은 물고기<br>
+  <b>❌ 위험 요소</b><br>
+  🗑️ 쓰레기　🥤 플라스틱　🛍️ 비닐　🪝 버려진 낚싯줄
+</div>
+
+
+<script>
+const game = document.getElementById("game");
+const animal = document.getElementById("animal");
+const message = document.getElementById("message");
+
+let x = 50;
+let y = 50;
+let score = 0;
+let life = 3;
+let found = 0;
+let playing = false;
+let items = [];
+let timer;
+let spawnTimer;
+
+const foods = [
+  {icon:"🌿",good:true,point:10,name:"수생식물"},
+  {icon:"🪴",good:true,point:10,name:"물풀"},
+  {icon:"🦐",good:true,point:20,name:"작은 새우"},
+  {icon:"🐌",good:true,point:20,name:"달팽이"},
+  {icon:"🐟",good:true,point:15,name:"작은 물고기"},
+  {icon:"🗑️",good:false,name:"쓰레기"},
+  {icon:"🥤",good:false,name:"플라스틱"},
+  {icon:"🛍️",good:false,name:"비닐"},
+  {icon:"🪝",good:false,name:"버려진 낚싯줄"}
+];
+
+function move(dx,dy) {
+  if(!playing) return;
+
+  x = Math.max(4,Math.min(96,x+dx*4));
+  y = Math.max(8,Math.min(94,y+dy*4));
+
+  animal.style.left=x+"%";
+  animal.style.top=y+"%";
+
+  checkCollision();
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft" || e.key==="a") move(-1,0);
+  if(e.key==="ArrowRight" || e.key==="d") move(1,0);
+  if(e.key==="ArrowUp" || e.key==="w") move(0,-1);
+  if(e.key==="ArrowDown" || e.key==="s") move(0,1);
+});
+
+function createItem() {
+  if(!playing) return;
+
+  const data=foods[Math.floor(Math.random()*foods.length)];
+  const el=document.createElement("div");
+
+  el.className="item";
+  el.textContent=data.icon;
+
+  const ix=8+Math.random()*84;
+  const iy=12+Math.random()*78;
+
+  el.style.left=ix+"%";
+  el.style.top=iy+"%";
+
+  document.getElementById("world").appendChild(el);
+
+  items.push({
+    element:el,
+    x:ix,
+    y:iy,
+    data:data
+  });
+}
+
+function checkCollision() {
+  items.forEach((item,index)=>{
+    const distance=Math.hypot(
+      item.x-x,
+      item.y-y
+    );
+
+    if(distance<7) {
+      collect(item,index);
+    }
+  });
+}
+
+function collect(item,index) {
+  const data=item.data;
+
+  item.element.remove();
+  items.splice(index,1);
+
+  if(data.good) {
+    score+=data.point;
+    found++;
+
+    feedback.textContent=
+      "😋 "+data.name+" 발견! +"+data.point+"점";
+
+    document.getElementById("found").textContent=found;
+  } else {
+    life--;
+
+    feedback.textContent=
+      "⚠️ "+data.name+" 발견! 습지를 깨끗하게 지켜주세요.";
+
+    document.getElementById("life").textContent=
+      "❤️".repeat(life)+"🖤".repeat(3-life);
+  }
+
+  document.getElementById("score").textContent=score;
+
+  if(life<=0) endGame(false);
+
+  if(found>=10 && playing) endGame(true);
+}
+
+function startGame() {
+  clearInterval(timer);
+  clearInterval(spawnTimer);
+
+  items.forEach(i=>i.element.remove());
+  items=[];
+
+  x=50;
+  y=50;
+  score=0;
+  life=3;
+  found=0;
+  playing=true;
+
+  animal.style.left="50%";
+  animal.style.top="50%";
+
+  document.getElementById("score").textContent=0;
+  document.getElementById("life").textContent="❤️❤️❤️";
+  document.getElementById("found").textContent=0;
+  document.getElementById("stage").textContent="연못";
+
+  message.style.display="none";
+
+  feedback.textContent="🌿 습지 탐험을 시작합니다!";
+
+  spawnTimer=setInterval(createItem,1300);
+
+  timer=setInterval(()=>{
+    checkCollision();
+  },100);
+}
+
+function endGame(success) {
+  playing=false;
+
+  clearInterval(timer);
+  clearInterval(spawnTimer);
+
+  message.style.display="flex";
+
+  message.innerHTML=`
+    <div class="panel">
+      <h2>${success?"🏆 미션 성공!":"🐢 탐험 종료"}</h2>
+      <p>최종 점수: ${score}점</p>
+      <p>발견한 먹이: ${found}개</p>
+      <p>${success?
+        "훌륭해요! 습지의 생태계를 지켜냈어요!":
+        "다시 도전해 습지를 지켜주세요!"}</p>
+      <button onclick="startGame()">다시 탐험하기</button>
+    </div>
+  `;
+}
+
+function showGuide() {
+  alert(
+    "🌿 람사르 습지 생태 도감\n\n"+
+    "수생식물: 물속에서 자라는 식물\n"+
+    "작은 새우: 습지의 작은 수생동물\n"+
+    "달팽이: 습지에서 살아가는 연체동물\n"+
+    "남생이: 우리나라의 민물거북\n\n"+
+    "쓰레기는 반드시 되가져가세요!"
+  );
+}
+</script>
+</body>
+</html>
+
+</body>
+</html>
